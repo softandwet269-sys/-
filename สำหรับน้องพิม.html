@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เว็บไซต์สำหรับน้องพิมพ์</title>
+    <style>
+        /* --- CSS ส่วนการตกแต่ง --- */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            /* พื้นหลังไล่ระดับสี ชมพู-ฟ้า หม่นๆ สบายตา */
+            background: linear-gradient(135deg, #fceae8 0%, #e3edfa 100%);
+            font-family: 'Sarabun', sans-serif; /* ใช้ฟอนต์ไทยมาตรฐานที่อ่านง่าย */
+            color: #4a4a4a;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 480px;
+        }
+
+        .card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 30px;
+            /* เงาแบบนุ่มนวล (Soft Shadow) */
+            box-shadow: 0 15px 40px rgba(235, 183, 191, 0.3);
+            text-align: center;
+            display: none; /* ซ่อนหน้าไว้ก่อน */
+            opacity: 0;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateY(20px);
+        }
+
+        /* คลาสสำหรับแสดงผลหน้าปัจจุบัน */
+        .card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #db7093; /* สีชมพูเข้มเข้มกว่านิดหน่อยสำหรับหัวข้อ */
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 25px;
+            border: 2px solid #f9dadc; /* ขอบสีชมพูอ่อนมาก */
+            border-radius: 15px;
+            font-size: 1rem;
+            box-sizing: border-box; /* ทำให้ padding ไม่ดันขนาดหรอบ */
+            transition: border-color 0.3s;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #db7093; /* เปลี่ยนสีขอบเมื่อคลิก */
+        }
+
+        textarea {
+            height: 180px;
+            resize: none; /* ห้ามลากปรับขนาด */
+        }
+
+        button {
+            /* ปุ่มสีน้ำเงินหม่น ตัดกับสีชมพู */
+            background-color: #6c88a3;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 5px 15px rgba(108, 136, 163, 0.3);
+        }
+
+        button:hover {
+            background-color: #556b81;
+            transform: translateY(-2px); /* ลอยขึ้นนิดหน่อยเวลาชี้ */
+        }
+
+        button:active {
+            transform: translateY(1px); /* ยุบลงเวลาคลิก */
+        }
+
+        /* เพิ่มเติมสำหรับฟอนต์ไทยจาก Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <section id="step1" class="card active">
+            <h1>สวัสดีคับน้องพิมม</h1>
+            <p>ยินดีต้อนรับสู่เว็บไซต์ที่พี่สร้างให้นะ<br>ให้พี่ได้รู้จักชื่อของคุณหน่อยนะ</p>
+            <input type="text" id="userName" placeholder="พิมพ์ชื่อหรือชื่อเล่นของน้องลงมาได้เลย หรือจะชื่อจริงก็ได้321562736586231">
+            <button onclick="goToStep2()">ไปต่อ</button>
+        </section>
+
+        <section id="step2" class="card">
+            <h1>มีอะไรในใจรึเปล่า</h1>
+            <p>พื้นที่ตรงนี้เป็นของน้อง บ่นอะไรออกมาก็ได้นะไม่ต้องกลัวว่าใครจะเห็นเพราะพี่ทำมาให้น้องคนเดียว<br>พี่พร้อมรับฟังทุุกอย่างเพราะพี่ไม่อยากเห็นคนๆนึงเป็นทุกข์</p>
+            <textarea id="ventInput" placeholder="วันนี้เจออะไรมา เรียนหนักมั้ย อ่านหนังสือแล้วปวดหัวมั้ย เหนื่อยไหม"></textarea>
+            <button onclick="goToStep3()">พิมพ์เสร็จแล้ว</button>
+        </section>
+
+        <section id="step3" class="card">
+            <h1 id="greeting"></h1>
+            <p id="supportMessage"></p>
+            <button onclick="resetForm()">เริ่มใหม่</button>
+        </section>
+    </div>
+
+    <script>
+        // --- JavaScript ส่วนควบคุมการทำงาน ---
+        let userName = "";
+
+        // ฟังก์ชันไปหน้า 2
+        function goToStep2() {
+            const input = document.getElementById("userName").value;
+            if (input.trim() !== "") {
+                userName = input;
+                changePage("step1", "step2");
+            } else {
+                alert("บอกชื่อกับพี่หน่อยนะ ถึงจะได้ไปหน้าถัดไป");
+            }
+        }
+
+        // ฟังก์ชันไปหน้า 3
+        function goToStep3() {
+            // เราไม่เอาค่าจาก Textarea ไปทำอะไร เพื่อให้ผู้ใช้รู้สึกปลอดภัยว่าไม่มีการเก็บข้อมูล
+            const messages = [
+                "น้องเก่งมากๆเลยนะที่ผ่านทุกอย่างมาได้น้องเป็นคนที่เก่งมากๆเรียนก็เก่งงานฝีมือก็เก่งอีกกกพี่หวังว่าน้องจะเป็นเก่งที่มีความสุขขมากๆนะ"
+            ];
+
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            document.getElementById("greeting").innerText = `คุณ ${userName}`;
+            document.getElementById("supportMessage").innerText = `"${randomMessage}"`;
+
+            changePage("step2", "step3");
+        }
+
+        // ฟังก์ชันเริ่มใหม่
+        function resetForm() {
+            document.getElementById("userName").value = "";
+            document.getElementById("ventInput").value = "";
+            changePage("step3", "step1");
+        }
+
+        // ฟังก์ชันสำหรับเปลี่ยนหน้าแบบมี Animation
+        function changePage(currentId, nextId) {
+            const current = document.getElementById(currentId);
+            const next = document.getElementById(nextId);
+
+            // ค่อยๆ จางหน้าปัจจุบันออก
+            current.style.opacity = 0;
+            current.style.transform = "translateY(-20px)";
+
+            setTimeout(() => {
+                current.classList.remove("active");
+                next.classList.add("active");
+                // ค่อยๆ แสดงหน้าถัดไป
+                setTimeout(() => {
+                    next.style.opacity = 1;
+                    next.style.transform = "translateY(0)";
+                }, 50); // Delay นิดหน่อยเพื่อให้ Browser ทันตั้งตัว
+            }, 500); // รอจนกว่า Animation จางออกจะจบ (0.5s)
+        }
+    </script>
+</body>
+</html>
